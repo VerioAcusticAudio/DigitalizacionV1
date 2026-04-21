@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fundamentos del Proceso de Digitalización — Muestreo y Resolución</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+--cream-light:#FDF8F3;--cream:#F5EDE4;--cream-dark:#E8DDD0;
+--sage-light:#C5D4C0;--sage:#9BB08F;--sage-dark:#7A9A6D;
+--terracotta-light:#D4847C;--terracotta:#B85C50;--terracotta-dark:#8B3A30;
+--wood:#A67B5B;--wood-dark:#7A5A3E;
+--burgundy:#6B2D3E;
+--text:#2C2420;--text-mut:#8A7F75;
+--border:#D4C8BC;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--cream-light);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+header{background:linear-gradient(135deg,var(--terracotta),var(--terracotta-dark));color:white;padding:0.7rem 1.3rem;display:flex;justify-content:space-between;align-items:baseline;flex-shrink:0;}
+header h1{font-size:1.05rem;font-weight:700;letter-spacing:-0.2px;}
+header span.tag{font-size:0.65rem;opacity:0.9;text-transform:uppercase;letter-spacing:1.2px;background:rgba(255,255,255,0.15);padding:3px 10px;border-radius:20px;font-weight:600;}
+main{display:grid;grid-template-columns:360px 1fr;gap:12px;padding:12px;flex:1;min-height:0;}
+aside{background:white;border:1px solid var(--border);border-radius:10px;padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:16px;}
+aside::-webkit-scrollbar{width:5px;}
+aside::-webkit-scrollbar-thumb{background:var(--border);border-radius:5px;}
+aside h2{font-size:0.65rem;text-transform:uppercase;letter-spacing:0.9px;color:var(--terracotta-dark);border-bottom:1px solid var(--cream-dark);padding-bottom:4px;font-weight:700;}
+.ctrl{margin-bottom:10px;}
+.ctrl:last-child{margin-bottom:0;}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.ctrl-top label{font-size:0.73rem;font-weight:600;color:var(--text);}
+.ctrl-top input[type=number]{font-family:'JetBrains Mono',monospace;font-size:0.78rem;font-weight:700;color:var(--terracotta-dark);background:var(--cream-light);padding:2px 4px;border-radius:4px;border:1px solid var(--cream-dark);width:70px;text-align:center;outline:none;-moz-appearance:textfield;}
+.ctrl-top input[type=number]::-webkit-outer-spin-button,.ctrl-top input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.ctrl-top input[type=number]:focus{border-color:var(--terracotta);background:white;box-shadow:0 0 0 2px rgba(184,92,80,0.15);}
+input[type=range]{width:100%;height:5px;accent-color:var(--terracotta);cursor:pointer;appearance:none;background:var(--cream-dark);border-radius:5px;}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--terracotta);cursor:pointer;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--terracotta);cursor:pointer;border:2px solid white;}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 12px;font-size:0.72rem;align-items:baseline;}
+dt{color:var(--text-mut);font-weight:500;}
+dt sub,dt sup{font-size:0.85em;}
+dd{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--text);text-align:right;}
+
+.theory-intro{font-size:0.65rem;color:var(--text-mut);font-style:italic;padding:0 2px 4px 2px;line-height:1.4;border-bottom:1px dashed var(--cream-dark);margin-bottom:6px;}
+.theory-intro strong{color:var(--terracotta-dark);font-style:normal;}
+details{background:var(--cream-light);border-radius:8px;border-left:3px solid var(--sage);margin-bottom:6px;overflow:hidden;}
+details[open]{border-left-color:var(--terracotta);}
+summary{padding:7px 11px;cursor:pointer;font-size:0.72rem;font-weight:700;color:var(--terracotta-dark);user-select:none;list-style:none;display:flex;align-items:center;gap:6px;}
+summary::-webkit-details-marker{display:none;}
+summary::before{content:'▸';font-size:0.6rem;transition:transform 0.15s;color:var(--wood);}
+details[open] summary::before{transform:rotate(90deg);}
+details .body{padding:2px 11px 10px 11px;}
+details p{font-size:0.68rem;line-height:1.55;margin-bottom:6px;color:var(--text);}
+details p:last-child{margin-bottom:0;}
+details strong{color:var(--terracotta-dark);}
+details em{color:var(--wood-dark);font-style:normal;font-weight:600;}
+details code{font-family:'JetBrains Mono',monospace;background:white;padding:1px 5px;border-radius:3px;color:var(--burgundy);border:1px solid var(--cream-dark);font-size:0.64rem;font-weight:500;}
+details .eq{display:block;text-align:center;margin:6px 0;padding:5px 6px;background:white;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--terracotta-dark);font-weight:600;border:1px solid var(--cream-dark);}
+details ul{padding-left:14px;margin:4px 0;}
+details li{font-size:0.67rem;line-height:1.5;margin-bottom:2px;}
+
+.canvas-area{display:flex;flex-direction:column;gap:8px;min-height:0;}
+.banner{padding:9px 14px;border-radius:8px;font-size:0.78rem;font-weight:600;border:1px solid;display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.banner::before{content:'';width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.banner.ok{background:rgba(155,176,143,0.22);color:var(--sage-dark);border-color:var(--sage);}
+.banner.ok::before{background:var(--sage-dark);}
+.banner.warn{background:rgba(166,123,91,0.22);color:var(--wood-dark);border-color:var(--wood);}
+.banner.warn::before{background:var(--wood);}
+.banner.err{background:rgba(184,92,80,0.22);color:var(--terracotta-dark);border-color:var(--terracotta);}
+.banner.err::before{background:var(--terracotta);}
+.legend{display:flex;gap:8px;font-size:0.67rem;color:var(--text-mut);padding:2px 4px;flex-wrap:wrap;flex-shrink:0;}
+.legend .leg-item{cursor:pointer;padding:3px 6px;border-radius:4px;transition:background 0.12s,opacity 0.12s;user-select:none;border:1px solid transparent;}
+.legend .leg-item:hover{background:rgba(184,92,80,0.08);border-color:var(--cream-dark);}
+.legend .leg-item.off{opacity:0.42;text-decoration:line-through;text-decoration-color:var(--text-mut);text-decoration-thickness:1px;}
+.legend .leg-item.off .sw,.legend .leg-item.off .pt,.legend .leg-item.off .dash{filter:grayscale(0.6);}
+.legend span.sw{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+.legend span.pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;background:var(--terracotta);}
+.legend span.dash{display:inline-block;width:16px;height:2px;margin-right:6px;vertical-align:middle;background:repeating-linear-gradient(90deg,rgba(166,123,91,0.5) 0 3px,transparent 3px 5px);}
+.canvas-wrap{flex:1;background:white;border:1px solid var(--border);border-radius:10px;position:relative;overflow:hidden;min-height:200px;}
+canvas{display:block;width:100%;height:100%;}
+@media(max-width:950px){main{grid-template-columns:1fr;}aside{max-height:45vh;}}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>Digitalización — Muestreo y Resolución</h1>
+</div>
+<span class="tag">Principios de Audio Digital · Ken Pohlmann</span>
+</header>
+
+<main>
+
+<aside>
+
+<section>
+<h2>Parámetros</h2>
+<div class="ctrl">
+<div class="ctrl-top"><label>Frecuencia f (Hz)</label><input type="number" id="ov-f" min="0.5" max="5" step="0.1" value="2"></div>
+<input type="range" id="freq" min="0.5" max="5" step="0.1" value="2">
+</div>
+<div class="ctrl">
+<div class="ctrl-top"><label>Nivel / Amplitud (V)</label><input type="number" id="ov-a" min="0.2" max="1" step="0.05" value="1"></div>
+<input type="range" id="amp" min="0.2" max="1" step="0.05" value="1">
+</div>
+<div class="ctrl">
+<div class="ctrl-top"><label>Muestreo f<sub>s</sub> (Hz)</label><input type="number" id="ov-fs" min="2" max="80" step="0.5" value="20"></div>
+<input type="range" id="fs" min="2" max="80" step="0.5" value="20">
+</div>
+<div class="ctrl">
+<div class="ctrl-top"><label>Resolución N (bits)</label><input type="number" id="ov-n" min="1" max="16" step="1" value="4"></div>
+<input type="range" id="bits" min="1" max="16" step="1" value="4">
+</div>
+<div class="ctrl">
+<div class="ctrl-top"><label>Ciclos visibles</label><input type="number" id="ov-cyc" min="1" max="12" step="1" value="4"></div>
+<input type="range" id="cyc" min="1" max="12" step="1" value="4">
+</div>
+</section>
+
+<section>
+<h2>Métricas</h2>
+<dl>
+<dt>T<sub>s</sub> = 1/f<sub>s</sub></dt><dd id="m-ts">—</dd>
+<dt>f<sub>Nyquist</sub></dt><dd id="m-fn">—</dd>
+<dt>Muestras / ciclo</dt><dd id="m-mpc">—</dd>
+<dt>Niveles 2<sup>N</sup></dt><dd id="m-niv">—</dd>
+<dt>Paso q</dt><dd id="m-q">—</dd>
+<dt>Error ±q/2</dt><dd id="m-eq">—</dd>
+<dt>SNR<sub>q</sub></dt><dd id="m-snr">—</dd>
+<dt>Rango dinámico</dt><dd id="m-dr">—</dd>
+<dt>Bitrate</dt><dd id="m-br">—</dd>
+</dl>
+</section>
+
+<section>
+<h2>Teoría</h2>
+<div class="theory-intro">Marco conceptual según <strong>K. C. Pohlmann</strong>, <em>Principles of Digital Audio</em> (McGraw-Hill). Las definiciones y fórmulas siguen la terminología estándar del texto.</div>
+
+<details open>
+<summary>Teorema del muestreo</summary>
+<div class="body">
+<p>Una señal continua <em>x(t)</em> limitada en su ancho de banda a una frecuencia máxima <em>f<sub>max</sub></em> queda completamente determinada por sus valores adquiridos a intervalos de tiempo uniformes/regulares <em>T<sub>s</sub> = 1/f<sub>s</sub></em> siempre que se cumpla la condición de Shannon–Nyquist:</p>
+<span class="eq">f<sub>s</sub> &gt; 2 · f<sub>max</sub></span>
+<p>La frecuencia <em>f<sub>N</sub> = f<sub>s</sub>/2</em> se denomina <strong>frecuencia de Nyquist</strong> o frecuencia de plegado. La <strong>secuencia muestreada</strong> se define como:</p>
+<span class="eq">x[n] = x(n·T<sub>s</sub>) , &nbsp; n ∈ ℤ</span>
+<p>La condición es <strong>estricta</strong>: la igualdad <code>fs = 2·fmax</code> no garantiza reconstrucción. En la práctica, la presencia del filtro anti-aliasing exige un margen de guarda, por lo que se emplea <code>fs ≥ 2.5·fmax</code> como regla mínima de ingeniería.</p>
+</div>
+</details>
+
+<details>
+<summary>Aliasing y Foldback (Plegado espectral)</summary>
+<div class="body">
+<p>Cuando una componente de frecuencia <em>f</em> excede <em>f<sub>N</sub></em>, aparece en el espectro muestreado trasladada a una frecuencia aparente:</p>
+<span class="eq">f<sub>alias</sub> = | f − round(f/f<sub>s</sub>) · f<sub>s</sub> |</span>
+<p>El espectro de la señal muestreada es <strong>periódico</strong> con período <em>f<sub>s</sub></em>: las réplicas ubicadas en <em>k·f<sub>s</sub> ± f</em> se solapan con la banda base cuando no se cumple Nyquist. Esta superposición es irreversible; ninguna operación posterior puede recuperar la información original.</p>
+<p>El <strong>filtro anti-aliasing</strong> es un pasa-bajos analógico colocado antes del ADC con <em>f<sub>c</sub> ≤ f<sub>N</sub></em>, cuyo orden y pendiente determinan el margen de guarda disponible.</p>
+</div>
+</details>
+
+<details>
+<summary>Cuantización</summary>
+<div class="body">
+<p>La cuantización es el proceso, sin memoria y no lineal, por el cual el rango continuo de niveles/amplitudes de <em>x[n]</em> se mapea y asigna entre un conjunto finito de valores discretos <em>x<sub>q</sub>[n]</em>. Para una resolución de N bits, el número total de niveles es:</p>
+<span class="eq">M = 2<sup>N</sup></span>
+<p>y el <strong>paso de cuantización</strong> — distancia uniforme entre niveles adyacentes, también llamado <em>LSB</em> (least significant bit) — es:</p>
+<span class="eq">q = (V<sub>max</sub> − V<sub>min</sub>) / (2<sup>N</sup> − 1)</span>
+<p>Existen dos convenciones principales:</p>
+<ul>
+<li><strong>Mid-tread</strong> (redondeo): un nivel coincide con el cero. Apropiado para señales bipolares centradas.</li>
+<li><strong>Mid-riser</strong> (truncamiento): ningún nivel coincide con el cero. Distribuye niveles simétricamente alrededor del origen.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Error de cuantización</summary>
+<div class="body">
+<p>Se define como la diferencia entre la muestra analógica y su valor cuantizado:</p>
+<span class="eq">e[n] = x[n] − x<sub>q</sub>[n]</span>
+<p>Para cuantización por redondeo al nivel más cercano, <em>e[n]</em> queda <strong>acotado en magnitud</strong>:</p>
+<span class="eq">| e[n] | ≤ q/2</span>
+<p>Cuando <em>x(t)</em> varía lo suficiente entre muestras consecutivas y abarca muchos niveles, <em>e[n]</em> se modela como una variable aleatoria <strong>uniformemente distribuida</strong> en [−q/2, +q/2], con media cero y varianza:</p>
+<span class="eq">σ<sup>2</sup><sub>e</sub> = q<sup>2</sup> / 12</span>
+<p>Esta hipótesis — fundamental en el tratamiento estadístico del ruido — deja de cumplirse para señales de bajo nivel o periódicas relacionadas con <em>f<sub>s</sub></em>, caso en que el error se vuelve correlado con <em>x[n]</em> y aparece como <strong>distorsión armónica</strong> en vez de ruido blanco.</p>
+</div>
+</details>
+
+<details>
+<summary>Relación señal a ruido (SNR)</summary>
+<div class="body">
+<p>Para una función/señal Senoidal de nivel/amplitud pico <em>A</em> que ocupa el rango completo del conversor, la potencia media vale <em>P<sub>s</sub> = A<sup>2</sup>/2</em>. La potencia del ruido de cuantización es <em>P<sub>e</sub> = q<sup>2</sup>/12</em>. Sustituyendo <em>A = q · (2<sup>N</sup> − 1)/2</em> y simplificando:</p>
+<span class="eq">SNR(dB) ≈ 6.02 · N + 1.76</span>
+<p>Cada bit adicional aporta <strong>6.02 dB</strong> de SNR teórica. El término constante <strong>1.76 dB</strong> proviene del factor <em>3/2</em> dentro del logaritmo y depende del tipo de señal: cambia para ondas cuadradas, ruido o señales de amplitud parcial.</p>
+<p>Con <em>oversampling</em> — muestrear a tasa <em>K</em> veces la mínima — el ruido se distribuye sobre un ancho de banda mayor. La SNR efectiva en la banda de interés gana:</p>
+<span class="eq">ΔSNR = 10 · log<sub>10</sub>(K) &nbsp; dB</span>
+</div>
+</details>
+
+<details>
+<summary>Rango dinámico y ENOB</summary>
+<div class="body">
+<p>El <strong>rango dinámico</strong> es la relación entre la señal máxima representable sin recorte y el nivel mínimo distinguible del ruido de cuantización. Para un cuantizador lineal ideal con señal sinusoidal plena coincide con la SNR máxima:</p>
+<span class="eq">DR(dB) = 6.02 · N + 1.76</span>
+<p>Valores de referencia habituales:</p>
+<ul>
+<li><strong>N = 8 bits</strong> → 49.93 dB (Telefonía primitiva)</li>
+<li><strong>N = 16 bits</strong> → 98.08 dB (CD Audio, DAT)</li>
+<li><strong>N = 20 bits</strong> → 122.17 dB (Máster intermedio)</li>
+<li><strong>N = 24 bits</strong> → 146.24 dB (Producción profesional)</li>
+</ul>
+<p>El <strong>ENOB (Effective Number Of Bits)</strong> cuantifica los bits realmente aprovechados de un conversor real, a partir de la SNR medida con señal de prueba:</p>
+<span class="eq">ENOB = (SNR<sub>medido</sub> − 1.76) / 6.02</span>
+<p>Los conversores de 24 bits comerciales rara vez superan ENOB ≈ 20–21 debido al ruido térmico de entrada, a la no linealidad integral/diferencial y al jitter del reloj de muestreo.</p>
+</div>
+</details>
+
+<details>
+<summary>Dithering</summary>
+<div class="body">
+<p>En ausencia de dither, <em>e[n]</em> queda correlado con <em>x[n]</em>, especialmente a bajos niveles donde pocos niveles participan. El resultado audible es <strong>distorsión armónica</strong> y modulación del ruido según la amplitud de la señal.</p>
+<p>El <strong>dither</strong> es un ruido aleatorio de baja amplitud sumado a <em>x[n]</em> antes de cuantizar. Cumple dos funciones simultáneas:</p>
+<ul>
+<li>Decorrelaciona estadísticamente <em>e[n]</em> de <em>x[n]</em>: la distorsión se convierte en ruido blanco audible pero benigno.</li>
+<li>Permite resolver información <strong>por debajo del LSB</strong> (linealización estadística): el promedio temporal del valor cuantizado puede representar niveles menores que <em>q</em>.</li>
+</ul>
+<p>El <strong>dither TPDF</strong> (triangular, amplitud pico-pico 2q) es el óptimo: elimina la distorsión y la modulación del ruido. Costo: aumenta el ruido total en <code>+4.77 dB</code> respecto al cuantizador sin dither.</p>
+</div>
+</details>
+
+<details>
+<summary>Reconstrucción DAC</summary>
+<div class="body">
+<p>La <strong>reconstrucción ideal</strong> de <em>x(t)</em> a partir de <em>x[n]</em> es la interpolación sinc, equivalente a un filtro pasa-bajos ideal (<em>brick-wall</em>) con corte en <em>f<sub>N</sub></em>:</p>
+<span class="eq">x(t) = Σ<sub>n</sub> x[n] · sinc( (t − nT<sub>s</sub>) / T<sub>s</sub> )</span>
+<p>En la práctica los DAC aplican <strong>retención de orden cero (ZOH)</strong>: cada valor se mantiene constante durante <em>T<sub>s</sub></em>. Esta operación tiene respuesta en frecuencia:</p>
+<span class="eq">| H<sub>ZOH</sub>(f) | = | sinc(f / f<sub>s</sub>) |</span>
+<p>El <strong>droop del ZOH</strong> atenúa progresivamente las frecuencias altas: en <em>f<sub>N</sub></em> la atenuación vale <code>20·log<sub>10</sub>(2/π) ≈ −3.92 dB</code>. Los DACs modernos compensan esta pérdida con un filtro de reconstrucción (FIR/IIR) y <strong>oversampling</strong>, que relaja los requerimientos del filtro analógico posterior.</p>
+</div>
+</details>
+
+</section>
+
+</aside>
+
+<section class="canvas-area">
+<div id="banner" class="banner ok">—</div>
+<div class="legend">
+<span class="leg-item" data-layer="signal"><span class="sw" style="background:#9BB08F;"></span>Señal continua x(t)</span>
+<span class="leg-item" data-layer="samples"><span class="pt"></span>Muestras x[nT<sub>s</sub>]</span>
+<span class="leg-item" data-layer="zoh"><span class="sw" style="background:#2C2420;"></span>Cuantización ZOH x<sub>q</sub>[n]</span>
+<span class="leg-item" data-layer="levels"><span class="dash"></span>Niveles del cuantizador</span>
+</div>
+<div class="canvas-wrap"><canvas id="cv"></canvas></div>
+</section>
+
+</main>
+
+<script>
+var cv;
+var ctx;
+var rzTimer;
+
+var layers = { signal:true, samples:true, zoh:true, levels:true };
+
+function gv(id){ return parseFloat(document.getElementById(id).value); }
+
+function fmtVolt(x){
+var m = Math.abs(x);
+if (m === 0) return '0';
+if (m >= 1e-3) return x.toFixed(4);
+return x.toExponential(2);
+}
+
+function pushOut(id, val){
+var el = document.getElementById(id);
+if (el.tagName === 'INPUT'){
+if (document.activeElement === el) return;
+el.value = val;
+return;
+}
+el.textContent = val;
+}
+
+function niceStep(span){
+var target = span / 5;
+var decade = Math.pow(10, Math.floor(Math.log10(target)));
+var norm = target / decade;
+if (norm < 1.5) return decade;
+if (norm < 3.5) return 2 * decade;
+if (norm < 7.5) return 5 * decade;
+return 10 * decade;
+}
+
+function sizeCanvas(){
+var box = cv.getBoundingClientRect();
+var dpr = window.devicePixelRatio || 1;
+cv.width = Math.max(1, Math.floor(box.width * dpr));
+cv.height = Math.max(1, Math.floor(box.height * dpr));
+ctx.setTransform(1,0,0,1,0,0);
+ctx.scale(dpr, dpr);
+draw();
+}
+
+function draw(){
+var rect = cv.getBoundingClientRect();
+var W = rect.width, H = rect.height;
+if (W < 10 || H < 10) return;
+
+var padL = 58, padR = 20, padT = 16, padB = 38;
+var pw = W - padL - padR;
+var ph = H - padT - padB;
+
+var f = gv('freq');
+var A = gv('amp');
+var fs = gv('fs');
+var bits = Math.round(gv('bits'));
+var ncy = Math.round(gv('cyc'));
+
+var winSec = ncy / f;
+var yExt = A * 1.3;
+var vLo = -yExt, vHi = yExt;
+var nLev = Math.pow(2, bits);
+var qStep = (2 * A) / (nLev - 1);
+
+function toX(t){ return padL + (t / winSec) * pw; }
+function toY(v){ return padT + ph * (1 - (v - vLo) / (vHi - vLo)); }
+
+ctx.fillStyle = '#FDF8F3';
+ctx.fillRect(0, 0, W, H);
+ctx.fillStyle = 'white';
+ctx.fillRect(padL, padT, pw, ph);
+
+var tStep = niceStep(winSec);
+var dec;
+if (tStep >= 1) dec = 0;
+else if (tStep >= 0.1) dec = 1;
+else if (tStep >= 0.01) dec = 2;
+else dec = 3;
+
+ctx.strokeStyle = 'rgba(212,200,188,0.55)';
+ctx.lineWidth = 1;
+var gx = tStep;
+while (gx < winSec - 1e-9){
+var xg = toX(gx);
+ctx.beginPath();
+ctx.moveTo(xg, padT);
+ctx.lineTo(xg, padT + ph);
+ctx.stroke();
+gx += tStep;
+}
+
+if (layers.levels && nLev <= 64){
+ctx.strokeStyle = 'rgba(166,123,91,0.45)';
+ctx.setLineDash([2,3]);
+for (var li = 0; li < nLev; li++){
+var lv = -A + li * qStep;
+var yp = toY(lv);
+if (yp < padT - 1) continue;
+if (yp > padT + ph + 1) continue;
+ctx.beginPath();
+ctx.moveTo(padL, yp);
+ctx.lineTo(padL + pw, yp);
+ctx.stroke();
+}
+ctx.setLineDash([]);
+}
+
+var y0 = toY(0);
+ctx.strokeStyle = 'rgba(44,36,32,0.35)';
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(padL, y0);
+ctx.lineTo(padL + pw, y0);
+ctx.stroke();
+
+ctx.strokeStyle = '#5C544D';
+ctx.lineWidth = 1.2;
+ctx.beginPath();
+ctx.moveTo(padL, padT + ph);
+ctx.lineTo(padL + pw, padT + ph);
+ctx.moveTo(padL, padT);
+ctx.lineTo(padL, padT + ph);
+ctx.stroke();
+
+ctx.fillStyle = '#5C544D';
+ctx.font = '500 10px "JetBrains Mono",monospace';
+ctx.textAlign = 'center';
+var tt = 0;
+while (tt <= winSec + 1e-9){
+ctx.fillText(tt.toFixed(dec) + 's', toX(tt), padT + ph + 15);
+tt += tStep;
+}
+
+ctx.textAlign = 'right';
+var yLabs = [-A, 0, A];
+for (var j = 0; j < 3; j++){
+ctx.fillText(yLabs[j].toFixed(2), padL - 7, toY(yLabs[j]) + 3);
+}
+
+ctx.fillStyle = '#2C2420';
+ctx.font = '600 10px "DM Sans",sans-serif';
+ctx.textAlign = 'center';
+ctx.fillText('Tiempo (s)', padL + pw/2, padT + ph + 31);
+ctx.save();
+ctx.translate(14, padT + ph/2);
+ctx.rotate(-Math.PI / 2);
+ctx.fillText('Amplitud (V)', 0, 0);
+ctx.restore();
+
+if (layers.signal){
+ctx.strokeStyle = '#9BB08F';
+ctx.lineWidth = 2.2;
+ctx.beginPath();
+var nPts = Math.max(400, Math.ceil(pw * 1.2));
+for (var p = 0; p <= nPts; p++){
+var ts = p / nPts * winSec;
+var yv = A * Math.sin(2 * Math.PI * f * ts);
+if (p === 0) ctx.moveTo(toX(ts), toY(yv));
+else ctx.lineTo(toX(ts), toY(yv));
+}
+ctx.stroke();
+}
+
+var samp = [];
+var Ts = 1 / fs;
+var k = 0;
+while (k * Ts <= winSec + 1e-9){
+var tk = k * Ts;
+var xk = A * Math.sin(2 * Math.PI * f * tk);
+var u = (xk + A) / (2 * A);
+if (u < 0) u = 0;
+if (u > 1) u = 1;
+var ix = Math.round(u * (nLev - 1));
+var qv = -A + ix * qStep;
+samp.push({ t: tk, x: xk, q: qv });
+k++;
+}
+
+if (layers.zoh){
+ctx.strokeStyle = '#2C2420';
+ctx.lineWidth = 1.6;
+ctx.beginPath();
+for (var zi = 0; zi < samp.length; zi++){
+var ax = toX(samp[zi].t);
+var ay = toY(samp[zi].q);
+if (zi === 0) ctx.moveTo(ax, ay);
+else ctx.lineTo(ax, ay);
+var nextT = (zi < samp.length - 1) ? samp[zi+1].t : winSec;
+ctx.lineTo(toX(nextT), ay);
+}
+ctx.stroke();
+}
+
+if (layers.samples){
+for (var i = 0; i < samp.length; i++){
+var mx = toX(samp[i].t);
+var my = toY(samp[i].x);
+ctx.strokeStyle = 'rgba(184,92,80,0.55)';
+ctx.lineWidth = 1.1;
+ctx.beginPath();
+ctx.moveTo(mx, y0);
+ctx.lineTo(mx, my);
+ctx.stroke();
+ctx.fillStyle = '#B85C50';
+ctx.beginPath();
+ctx.arc(mx, my, 4, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = 'white';
+ctx.lineWidth = 1;
+ctx.stroke();
+}
+}
+}
+
+function updateMetrics(){
+var f = gv('freq');
+var A = gv('amp');
+var fs = gv('fs');
+var bits = Math.round(gv('bits'));
+var ncy = Math.round(gv('cyc'));
+
+pushOut('ov-f', f.toFixed(1));
+pushOut('ov-a', A.toFixed(2));
+pushOut('ov-fs', fs.toFixed(1));
+pushOut('ov-n', bits);
+pushOut('ov-cyc', ncy);
+
+var ratio = fs / f;
+var lv = Math.pow(2, bits);
+var q = (2 * A) / (lv - 1);
+var snr = 6.02 * bits + 1.76;
+var rate = Math.round(fs * bits);
+
+document.getElementById('m-ts').textContent = (1000 / fs).toFixed(2) + ' ms';
+document.getElementById('m-fn').textContent = (fs / 2).toFixed(1) + ' Hz';
+document.getElementById('m-mpc').textContent = ratio.toFixed(2);
+document.getElementById('m-niv').textContent = lv.toLocaleString();
+document.getElementById('m-q').textContent = fmtVolt(q) + ' V';
+document.getElementById('m-eq').textContent = '±' + fmtVolt(q/2) + ' V';
+document.getElementById('m-snr').textContent = snr.toFixed(2) + ' dB';
+document.getElementById('m-dr').textContent = snr.toFixed(2) + ' dB';
+document.getElementById('m-br').textContent = rate.toLocaleString() + ' bps';
+
+var bn = document.getElementById('banner');
+if (ratio < 2){
+bn.className = 'banner err';
+bn.textContent = 'Aliasing — f_s/f = ' + ratio.toFixed(2) + ' < 2. Se necesita f_s ≥ ' + (2*f).toFixed(1) + ' Hz para reconstruir la señal sin pliegue.';
+}
+else if (lv <= 4){
+bn.className = 'banner warn';
+bn.textContent = 'Subcuantización — solo ' + lv + ' niveles. Error máximo ±' + (q/2).toFixed(3) + ' V. Distorsión armónica apreciable.';
+}
+else if (ratio < 3){
+bn.className = 'banner warn';
+bn.textContent = 'Nyquist crítico — f_s/f = ' + ratio.toFixed(2) + '. Se cumple el teorema pero sin margen de guarda para el filtro de reconstrucción.';
+}
+else {
+bn.className = 'banner ok';
+bn.textContent = 'Muestreo correcto — ' + ratio.toFixed(1) + ' muestras por ciclo, ' + lv.toLocaleString() + ' niveles. SNR teórica ' + snr.toFixed(1) + ' dB.';
+}
+}
+
+function onChange(){
+updateMetrics();
+draw();
+}
+
+function wireSlider(slId, boxId){
+var sl = document.getElementById(slId);
+var box = document.getElementById(boxId);
+var lo = parseFloat(sl.min);
+var hi = parseFloat(sl.max);
+
+sl.oninput = function(){
+box.value = sl.value;
+onChange();
+};
+
+box.addEventListener('input', function(){
+var raw = parseFloat(box.value);
+if (raw !== raw) return;
+var c = raw;
+if (c < lo) c = lo;
+if (c > hi) c = hi;
+sl.value = c;
+onChange();
+});
+
+box.addEventListener('blur', function(){
+var n = parseFloat(box.value);
+if (isNaN(n)) n = parseFloat(sl.value);
+if (n < lo) n = lo;
+else if (n > hi) n = hi;
+box.value = n;
+sl.value = n;
+onChange();
+});
+}
+
+function bindLegend(){
+var lis = document.querySelectorAll('.leg-item');
+for (var q = 0; q < lis.length; q++){
+lis[q].onclick = function(){
+var key = this.getAttribute('data-layer');
+layers[key] = !layers[key];
+this.classList.toggle('off');
+draw();
+};
+}
+}
+
+window.addEventListener('load', function(){
+cv = document.getElementById('cv');
+ctx = cv.getContext('2d');
+wireSlider('freq', 'ov-f');
+wireSlider('amp', 'ov-a');
+wireSlider('fs', 'ov-fs');
+wireSlider('bits', 'ov-n');
+wireSlider('cyc', 'ov-cyc');
+bindLegend();
+sizeCanvas();
+updateMetrics();
+});
+
+window.addEventListener('resize', function(){
+if (rzTimer) clearTimeout(rzTimer);
+rzTimer = setTimeout(sizeCanvas, 80);
+});
+</script>
+</body>
+</html>
